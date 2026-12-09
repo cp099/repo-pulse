@@ -1,7 +1,9 @@
 import React from 'react';
+import { motion } from 'motion/react';
 import { useDashboard } from '../context/DashboardContext';
 import { RepoHealthSummary } from '../types';
 import { LanguageBreakdown } from './LanguageBreakdown';
+import { SPRING_DEFAULT } from '../utils/springs';
 import {
   Lock,
   Globe,
@@ -27,7 +29,6 @@ export const RepoGrid: React.FC = () => {
     setSelectedSummary,
   } = useDashboard();
 
-  // 1. Filter
   const filtered = healthSummaries.filter((item) => {
     if (searchQuery) {
       const q = searchQuery.toLowerCase();
@@ -45,7 +46,6 @@ export const RepoGrid: React.FC = () => {
     return true;
   });
 
-  // 2. Sort
   const sorted = [...filtered].sort((a, b) => {
     if (sortBy === 'severity') {
       const severityScore = (s: RepoHealthSummary) =>
@@ -74,10 +74,10 @@ export const RepoGrid: React.FC = () => {
 
   if (sorted.length === 0) {
     return (
-      <div className="border border-gh-border-default rounded-xl p-12 text-center bg-gh-canvas-subtle">
-        <ShieldCheck className="w-10 h-10 text-gh-fg-muted mx-auto mb-2.5 opacity-60" />
-        <h3 className="text-sm font-semibold text-gh-fg-default">No repositories matched your filters</h3>
-        <p className="text-xs text-gh-fg-muted mt-1 max-w-sm mx-auto">
+      <div className="rounded-3xl glass-surface p-12 text-center">
+        <ShieldCheck className="w-10 h-10 text-[#8b949e] mx-auto mb-3 opacity-60" />
+        <h3 className="text-sm font-semibold text-[#f5f5f7]">No repositories matched your filters</h3>
+        <p className="text-xs text-[#8b949e] mt-1 max-w-sm mx-auto">
           Try adjusting your search criteria or click "Track Repos" to add more projects to your dashboard.
         </p>
       </div>
@@ -117,31 +117,28 @@ const RepoDashboardCard: React.FC<{
   const isWarning = health_status === 'warning';
 
   return (
-    <div
+    <motion.div
+      whileTap={{ scale: 0.985 }}
+      transition={SPRING_DEFAULT}
       onClick={onSelect}
-      className={`rounded-xl border transition-all cursor-pointer flex flex-col justify-between overflow-hidden shadow-sm hover:shadow-md ${
+      className={`rounded-2xl glass-surface transition-colors cursor-pointer flex flex-col justify-between overflow-hidden group ${
         isCritical
-          ? 'bg-gh-canvas-subtle border-gh-danger-fg/40 hover:border-gh-danger-fg/70'
+          ? 'border-[#ff453a]/40 hover:border-[#ff453a]/70'
           : isWarning
-          ? 'bg-gh-canvas-subtle border-gh-warning-fg/30 hover:border-gh-warning-fg/60'
-          : 'bg-gh-canvas-subtle border-gh-border-default hover:border-gh-border-muted'
+          ? 'border-[#ffd60a]/30 hover:border-[#ffd60a]/60'
+          : 'hover:border-white/[0.18]'
       }`}
-      style={
-        critical_count > 0
-          ? { boxShadow: '0 0 0 1px rgba(248, 81, 73, 0.25), inset 0 0 8px rgba(248, 81, 73, 0.06)' }
-          : {}
-      }
     >
       {/* Top Header */}
-      <div className="p-4 border-b border-gh-border-muted/60">
+      <div className="p-4 border-b border-white/[0.07]">
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center space-x-2 min-w-0">
             {repo.private ? (
-              <Lock className="w-3.5 h-3.5 text-gh-warning-fg flex-shrink-0" />
+              <Lock className="w-3.5 h-3.5 text-[#ffd60a] flex-shrink-0" />
             ) : (
-              <Globe className="w-3.5 h-3.5 text-gh-fg-muted flex-shrink-0" />
+              <Globe className="w-3.5 h-3.5 text-[#8b949e] flex-shrink-0" />
             )}
-            <h3 className="font-semibold text-sm text-gh-accent-fg hover:underline truncate">
+            <h3 className="font-semibold text-sm text-[#58a6ff] group-hover:underline truncate">
               {repo.name}
             </h3>
           </div>
@@ -151,61 +148,60 @@ const RepoDashboardCard: React.FC<{
             target="_blank"
             rel="noopener noreferrer"
             onClick={(e) => e.stopPropagation()}
-            className="p-1 rounded text-gh-fg-muted hover:text-gh-fg-default hover:bg-gh-canvas-default transition-colors flex-shrink-0"
+            className="p-1.5 rounded-lg text-[#8b949e] hover:text-[#f5f5f7] hover:bg-white/[0.08] transition-colors flex-shrink-0 tap-feedback"
             title="Open in GitHub Security"
           >
             <ExternalLink className="w-3.5 h-3.5" />
           </a>
         </div>
 
-        <p className="text-[11px] text-gh-fg-muted font-mono mt-0.5 truncate">
+        <p className="text-[11px] text-[#8b949e] font-mono mt-0.5 truncate">
           {repo.owner.login} · {repo.default_branch}
         </p>
 
         {repo.description ? (
-          <p className="text-xs text-gh-fg-muted/80 line-clamp-2 mt-2 leading-relaxed">
+          <p className="text-xs text-[#a1a8b3] line-clamp-2 mt-2 leading-relaxed">
             {repo.description}
           </p>
         ) : (
-          <p className="text-xs text-gh-fg-muted/40 italic mt-2">No description provided</p>
+          <p className="text-xs text-[#6e7681] italic mt-2">No description provided</p>
         )}
       </div>
 
       {/* Middle Body: Alerts & Features */}
       <div className="p-4 space-y-3 flex-1 flex flex-col justify-center">
-        {/* Active Features */}
-        <div className="flex flex-wrap gap-1">
+        <div className="flex flex-wrap gap-1.5">
           {features.dependabot_enabled && (
-            <span className="inline-flex items-center space-x-1 px-1.5 py-0.2 rounded text-[10px] font-mono bg-gh-purple-subtle text-gh-purple-fg border border-gh-purple-fg/20">
+            <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-md text-[10px] font-mono bg-gh-purple-subtle text-gh-purple-fg border border-gh-purple-fg/20">
               <Package className="w-2.5 h-2.5" />
               <span>Dependabot</span>
             </span>
           )}
           {features.code_scanning_enabled && (
-            <span className="inline-flex items-center space-x-1 px-1.5 py-0.2 rounded text-[10px] font-mono bg-gh-accent-subtle text-gh-accent-fg border border-gh-accent-emphasis/20">
+            <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-md text-[10px] font-mono bg-gh-accent-subtle text-gh-accent-fg border border-gh-accent-emphasis/20">
               <Code2 className="w-2.5 h-2.5" />
               <span>CodeQL</span>
             </span>
           )}
           {features.pages_enabled && (
-            <span className="inline-flex items-center space-x-1 px-1.5 py-0.2 rounded text-[10px] font-mono bg-gh-canvas-default text-gh-fg-default border border-gh-border-default">
+            <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-md text-[10px] font-mono bg-white/[0.06] text-[#f5f5f7] border border-white/[0.1]">
               <Globe className="w-2.5 h-2.5" />
               <span>Pages</span>
             </span>
           )}
           {summary.open_pr_count > 0 && (
-            <span className="inline-flex items-center space-x-1 px-1.5 py-0.2 rounded text-[10px] font-mono bg-gh-canvas-default text-gh-fg-muted border border-gh-border-default">
-              <GitPullRequest className="w-2.5 h-2.5 text-gh-accent-fg" />
+            <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-md text-[10px] font-mono bg-white/[0.06] text-[#a1a8b3] border border-white/[0.1]">
+              <GitPullRequest className="w-2.5 h-2.5 text-[#0a84ff]" />
               <span>PRs</span>
             </span>
           )}
           {!features.dependabot_enabled && !features.code_scanning_enabled && !features.pages_enabled && summary.open_pr_count === 0 && (
-            <span className="text-[10px] font-mono text-gh-fg-muted/70">None active</span>
+            <span className="text-[10px] font-mono text-[#6e7681]">None active</span>
           )}
         </div>
 
         {/* Languages Breakdown */}
-        <div className="pt-2 border-t border-gh-border-muted/50">
+        <div className="pt-2.5 border-t border-white/[0.06]">
           <LanguageBreakdown
             languages={summary.languages}
             primaryLanguage={summary.primary_language || repo.language}
@@ -214,18 +210,17 @@ const RepoDashboardCard: React.FC<{
         </div>
 
         {/* Severity Metrics Bar */}
-        <div className="pt-2 border-t border-gh-border-muted/40">
+        <div className="pt-2.5 border-t border-white/[0.06]">
           {totalVulnerabilities > 0 || code_scanning_error_count > 0 || code_scanning_warning_count > 0 || features.pages_status === 'errored' || summary.open_pr_count > 0 ? (
-            <div className="space-y-1.5">
-              {/* Dependabot Pills */}
+            <div className="space-y-1.5 tabular-nums">
               {totalVulnerabilities > 0 && (
                 <div className="flex items-center space-x-1.5 flex-wrap gap-y-1">
-                  <span className="text-[11px] text-gh-fg-muted font-medium flex items-center space-x-1">
-                    <Flame className="w-3 h-3 text-gh-danger-fg" />
+                  <span className="text-[11px] text-[#8b949e] font-medium flex items-center space-x-1">
+                    <Flame className="w-3 h-3 text-[#ff453a]" />
                     <span>CVEs:</span>
                   </span>
                   {critical_count > 0 && (
-                    <span className="px-1.5 py-0.2 rounded text-[10px] font-bold font-mono bg-gh-danger-subtle text-gh-danger-fg border border-gh-danger-fg/40">
+                    <span className="px-1.5 py-0.2 rounded text-[10px] font-bold font-mono bg-gh-danger-subtle text-[#ff453a] border border-[#ff453a]/40">
                       {critical_count} Critical
                     </span>
                   )}
@@ -235,47 +230,45 @@ const RepoDashboardCard: React.FC<{
                     </span>
                   )}
                   {medium_count > 0 && (
-                    <span className="px-1.5 py-0.2 rounded text-[10px] font-medium font-mono bg-gh-warning-subtle text-gh-warning-fg border border-gh-warning-fg/30">
+                    <span className="px-1.5 py-0.2 rounded text-[10px] font-medium font-mono bg-gh-warning-subtle text-[#ffd60a] border border-[#ffd60a]/30">
                       {medium_count} Med
                     </span>
                   )}
                 </div>
               )}
 
-              {/* CodeQL Alerts */}
               {(code_scanning_error_count > 0 || code_scanning_warning_count > 0) && (
                 <div className="flex items-center space-x-1.5">
-                  <span className="text-[11px] text-gh-fg-muted font-medium flex items-center space-x-1">
+                  <span className="text-[11px] text-[#8b949e] font-medium flex items-center space-x-1">
                     <Code2 className="w-3 h-3 text-gh-purple-fg" />
                     <span>CodeQL:</span>
                   </span>
                   {code_scanning_error_count > 0 && (
-                    <span className="px-1.5 py-0.2 rounded text-[10px] font-bold font-mono bg-gh-danger-subtle text-gh-danger-fg border border-gh-danger-fg/30">
+                    <span className="px-1.5 py-0.2 rounded text-[10px] font-bold font-mono bg-gh-danger-subtle text-[#ff453a] border border-[#ff453a]/30">
                       {code_scanning_error_count} Error
                     </span>
                   )}
                   {code_scanning_warning_count > 0 && (
-                    <span className="px-1.5 py-0.2 rounded text-[10px] font-semibold font-mono bg-gh-warning-subtle text-gh-warning-fg border border-gh-warning-fg/30">
+                    <span className="px-1.5 py-0.2 rounded text-[10px] font-semibold font-mono bg-gh-warning-subtle text-[#ffd60a] border border-[#ffd60a]/30">
                       {code_scanning_warning_count} Warning
                     </span>
                   )}
                 </div>
               )}
 
-              {/* Pull Requests Alert */}
               {summary.open_pr_count > 0 && (
                 <div className="flex items-center space-x-1.5 flex-wrap gap-y-1">
-                  <span className="text-[11px] text-gh-fg-muted font-medium flex items-center space-x-1">
-                    <GitPullRequest className="w-3 h-3 text-gh-accent-fg" />
+                  <span className="text-[11px] text-[#8b949e] font-medium flex items-center space-x-1">
+                    <GitPullRequest className="w-3 h-3 text-[#0a84ff]" />
                     <span>PRs:</span>
                   </span>
-                  <span className="px-1.5 py-0.2 rounded text-[10px] font-semibold font-mono bg-gh-canvas-default text-gh-fg-default border border-gh-border-default">
+                  <span className="px-1.5 py-0.2 rounded text-[10px] font-semibold font-mono bg-white/[0.06] text-[#f5f5f7] border border-white/[0.1]">
                     {summary.open_pr_count} Open
                   </span>
                   {summary.has_pr_conflicts && (
                     <span
                       title="Merge conflicts detected in open pull requests"
-                      className="px-1.5 py-0.2 rounded text-[10px] font-bold font-mono bg-gh-warning-subtle text-gh-warning-fg border border-gh-warning-fg/40 flex items-center space-x-0.5"
+                      className="px-1.5 py-0.2 rounded text-[10px] font-bold font-mono bg-gh-warning-subtle text-[#ffd60a] border border-[#ffd60a]/40 flex items-center space-x-0.5"
                     >
                       <AlertCircle className="w-2.5 h-2.5" />
                       <span>Conflict</span>
@@ -284,16 +277,15 @@ const RepoDashboardCard: React.FC<{
                 </div>
               )}
 
-              {/* Pages status */}
               {features.pages_status === 'errored' && (
-                <div className="flex items-center space-x-1 text-[11px] text-gh-danger-fg font-medium">
+                <div className="flex items-center space-x-1 text-[11px] text-[#ff453a] font-medium">
                   <XCircle className="w-3 h-3" />
                   <span>GitHub Pages build failed</span>
                 </div>
               )}
             </div>
           ) : (
-            <div className="flex items-center space-x-1.5 text-gh-success-fg text-xs font-medium py-1">
+            <div className="flex items-center space-x-1.5 text-[#30d158] text-xs font-medium py-1">
               <CheckCircle2 className="w-3.5 h-3.5" />
               <span>All Security Checks Clean</span>
             </div>
@@ -302,36 +294,35 @@ const RepoDashboardCard: React.FC<{
       </div>
 
       {/* Footer Action */}
-      <div className="px-4 py-2.5 bg-gh-canvas-default/60 border-t border-gh-border-muted/60 flex items-center justify-between text-xs">
-        {/* Pages Build Badge */}
+      <div className="px-4 py-2.5 bg-white/[0.02] border-t border-white/[0.07] flex items-center justify-between text-xs">
         <div>
           {features.pages_enabled ? (
             features.pages_status === 'built' ? (
-              <span className="inline-flex items-center space-x-1 text-[11px] text-gh-success-fg font-mono">
+              <span className="inline-flex items-center space-x-1 text-[11px] text-[#30d158] font-mono">
                 <CheckCircle2 className="w-3 h-3" />
                 <span>Pages Built</span>
               </span>
             ) : features.pages_status === 'building' ? (
-              <span className="inline-flex items-center space-x-1 text-[11px] text-gh-warning-fg font-mono">
+              <span className="inline-flex items-center space-x-1 text-[11px] text-[#ffd60a] font-mono">
                 <Clock className="w-3 h-3 animate-spin" />
                 <span>Building</span>
               </span>
             ) : (
-              <span className="inline-flex items-center space-x-1 text-[11px] text-gh-danger-fg font-mono">
+              <span className="inline-flex items-center space-x-1 text-[11px] text-[#ff453a] font-mono">
                 <XCircle className="w-3 h-3" />
                 <span>Build Failed</span>
               </span>
             )
           ) : (
-            <span className="text-[11px] text-gh-fg-muted/70 font-mono">No Pages</span>
+            <span className="text-[11px] text-[#6e7681] font-mono">No Pages</span>
           )}
         </div>
 
-        <button className="text-xs font-semibold text-gh-accent-fg hover:text-blue-400 inline-flex items-center space-x-1 group-hover:translate-x-0.5 transition-transform">
+        <span className="text-xs font-semibold text-[#58a6ff] inline-flex items-center space-x-1 group-hover:translate-x-0.5 transition-transform">
           <span>View Alerts</span>
           <ChevronRight className="w-3.5 h-3.5" />
-        </button>
+        </span>
       </div>
-    </div>
+    </motion.div>
   );
 };

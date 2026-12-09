@@ -1,5 +1,6 @@
 import React from 'react';
 import { X, ShieldCheck, Lock, Database, Cookie, Trash2, ExternalLink } from 'lucide-react';
+import { ModalSheet } from './ModalSheet';
 
 interface PrivacyPolicyModalProps {
   isOpen: boolean;
@@ -7,26 +8,23 @@ interface PrivacyPolicyModalProps {
 }
 
 export const PrivacyPolicyModal: React.FC<PrivacyPolicyModalProps> = ({ isOpen, onClose }) => {
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150">
-      <div className="w-full max-w-2xl bg-gh-canvas-subtle border border-gh-border-default rounded-xl shadow-2xl flex flex-col max-h-[85vh] animate-in zoom-in-95 duration-150">
+    <ModalSheet isOpen={isOpen} onClose={onClose} maxWidthClass="max-w-2xl" maxHeightClass="max-h-[85vh]">
         {/* Header */}
-        <div className="p-4 border-b border-gh-border-default flex items-center justify-between bg-gh-canvas-default rounded-t-xl">
-          <div className="flex items-center space-x-2.5">
-            <div className="p-2 rounded bg-gh-accent-subtle border border-gh-accent-emphasis/30 text-gh-accent-fg">
+        <div className="px-5 py-4 border-b border-white/[0.08] flex items-center justify-between bg-white/[0.02]">
+          <div className="flex items-center space-x-3">
+            <div className="p-2 rounded-xl bg-gh-accent-subtle border border-gh-accent-emphasis/30 text-[#0a84ff]">
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-semibold text-gh-fg-default">Privacy Policy</h3>
-              <p className="text-xs text-gh-fg-muted">Last updated: October 2026 · Transparent &amp; Client-Direct</p>
+              <h3 className="text-base font-semibold text-[#f5f5f7] type-title">Privacy Policy</h3>
+              <p className="text-xs text-[#8b949e]">Last updated: October 2026 · Transparent &amp; Client-Direct</p>
             </div>
           </div>
           <button
             onClick={onClose}
             aria-label="Close Privacy Policy"
-            className="p-1 rounded-md text-gh-fg-muted hover:text-gh-fg-default hover:bg-gh-canvas-subtle transition-colors"
+            className="p-1.5 rounded-xl text-[#8b949e] hover:text-[#f5f5f7] hover:bg-white/[0.08] transition-colors tap-feedback"
           >
             <X className="w-5 h-5" />
           </button>
@@ -121,18 +119,17 @@ export const PrivacyPolicyModal: React.FC<PrivacyPolicyModalProps> = ({ isOpen, 
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-gh-border-default bg-gh-canvas-default rounded-b-xl flex items-center justify-between">
-          <span className="text-[11px] text-gh-fg-muted">
+        <div className="px-5 py-4 border-t border-white/[0.08] bg-white/[0.02] flex items-center justify-between">
+          <span className="text-[11px] text-[#8b949e]">
             RepoPulse is open source under the MIT License.
           </span>
           <button
             onClick={onClose}
-            className="px-4 py-1.5 text-xs font-semibold rounded-md bg-gh-accent-emphasis hover:bg-blue-600 text-white transition-colors"
+            className="px-4 py-2 text-xs font-semibold rounded-xl bg-[#0a84ff] hover:bg-[#3399ff] text-white transition-colors tap-feedback"
           >
             I Understand
           </button>
         </div>
-      </div>
-    </div>
+    </ModalSheet>
   );
 };

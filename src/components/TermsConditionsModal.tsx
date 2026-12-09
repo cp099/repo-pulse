@@ -1,5 +1,6 @@
 import React from 'react';
 import { X, FileText, CheckCircle2, AlertTriangle, ShieldCheck, Scale, ExternalLink } from 'lucide-react';
+import { ModalSheet } from './ModalSheet';
 
 interface TermsConditionsModalProps {
   isOpen: boolean;
@@ -7,26 +8,23 @@ interface TermsConditionsModalProps {
 }
 
 export const TermsConditionsModal: React.FC<TermsConditionsModalProps> = ({ isOpen, onClose }) => {
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150">
-      <div className="w-full max-w-2xl bg-gh-canvas-subtle border border-gh-border-default rounded-xl shadow-2xl flex flex-col max-h-[85vh] animate-in zoom-in-95 duration-150">
+    <ModalSheet isOpen={isOpen} onClose={onClose} maxWidthClass="max-w-2xl" maxHeightClass="max-h-[85vh]">
         {/* Header */}
-        <div className="p-4 border-b border-gh-border-default flex items-center justify-between bg-gh-canvas-default rounded-t-xl">
-          <div className="flex items-center space-x-2.5">
-            <div className="p-2 rounded bg-gh-accent-subtle border border-gh-accent-emphasis/30 text-gh-accent-fg">
+        <div className="px-5 py-4 border-b border-white/[0.08] flex items-center justify-between bg-white/[0.02]">
+          <div className="flex items-center space-x-3">
+            <div className="p-2 rounded-xl bg-gh-accent-subtle border border-gh-accent-emphasis/30 text-[#0a84ff]">
               <FileText className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-semibold text-gh-fg-default">Terms &amp; Conditions</h3>
-              <p className="text-xs text-gh-fg-muted">Effective Date: October 2026 · MIT Open Source Standard</p>
+              <h3 className="text-base font-semibold text-[#f5f5f7] type-title">Terms &amp; Conditions</h3>
+              <p className="text-xs text-[#8b949e]">Effective Date: October 2026 · MIT Open Source Standard</p>
             </div>
           </div>
           <button
             onClick={onClose}
             aria-label="Close Terms & Conditions"
-            className="p-1 rounded-md text-gh-fg-muted hover:text-gh-fg-default hover:bg-gh-canvas-subtle transition-colors"
+            className="p-1.5 rounded-xl text-[#8b949e] hover:text-[#f5f5f7] hover:bg-white/[0.08] transition-colors tap-feedback"
           >
             <X className="w-5 h-5" />
           </button>
@@ -118,18 +116,17 @@ export const TermsConditionsModal: React.FC<TermsConditionsModalProps> = ({ isOp
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-gh-border-default bg-gh-canvas-default rounded-b-xl flex items-center justify-between">
-          <span className="text-[11px] text-gh-fg-muted">
-            Questions? Contact via our <a href="https://github.com/cp099/repo-pulse/issues" target="_blank" rel="noopener noreferrer" className="text-gh-accent-fg hover:underline">GitHub Issues</a>.
+        <div className="px-5 py-4 border-t border-white/[0.08] bg-white/[0.02] flex items-center justify-between">
+          <span className="text-[11px] text-[#8b949e]">
+            Questions? Contact via our <a href="https://github.com/cp099/repo-pulse/issues" target="_blank" rel="noopener noreferrer" className="text-[#58a6ff] hover:underline">GitHub Issues</a>.
           </span>
           <button
             onClick={onClose}
-            className="px-4 py-1.5 text-xs font-semibold rounded-md bg-gh-accent-emphasis hover:bg-blue-600 text-white transition-colors"
+            className="px-4 py-2 text-xs font-semibold rounded-xl bg-[#0a84ff] hover:bg-[#3399ff] text-white transition-colors tap-feedback"
           >
             Agree &amp; Close
           </button>
         </div>
-      </div>
-    </div>
+    </ModalSheet>
   );
 };

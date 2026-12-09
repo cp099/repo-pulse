@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { detectRepositoryFeatures } from '../services/githubApi';
 import { RepoFeatures } from '../types';
+import { ModalSheet } from './ModalSheet';
 
 interface RepoManagementModalProps {
   isOpen: boolean;
@@ -145,78 +146,77 @@ export const RepoManagementModal: React.FC<RepoManagementModalProps> = ({ isOpen
   });
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150">
-      <div className="w-full max-w-3xl bg-gh-canvas-subtle border border-gh-border-default rounded-xl shadow-2xl flex flex-col max-h-[85vh] animate-in zoom-in-95 duration-150">
-        {/* Header */}
-        <div className="p-4 border-b border-gh-border-default flex items-center justify-between bg-gh-canvas-default rounded-t-xl">
-          <div className="flex items-center space-x-2.5">
-            <div className="p-2 rounded bg-gh-canvas-subtle border border-gh-border-default text-gh-accent-fg">
-              <FolderGit2 className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-base font-semibold text-gh-fg-default">Select Repositories to Monitor</h3>
-              <p className="text-xs text-[#c9d1d9]">
-                Track Dependabot security vulnerabilities, CodeQL analysis and Pages deployments
-              </p>
-            </div>
+    <ModalSheet isOpen={isOpen} onClose={onClose} maxWidthClass="max-w-3xl" maxHeightClass="max-h-[85vh]">
+      {/* Header */}
+      <div className="px-5 py-4 border-b border-white/[0.08] flex items-center justify-between bg-white/[0.02]">
+        <div className="flex items-center space-x-3">
+          <div className="p-2 rounded-xl bg-white/[0.06] border border-white/[0.1] text-[#0a84ff]">
+            <FolderGit2 className="w-5 h-5" />
           </div>
+          <div>
+            <h3 className="text-base font-semibold text-[#f5f5f7] type-title">Select Repositories to Monitor</h3>
+            <p className="text-xs text-[#8b949e]">
+              Track Dependabot security vulnerabilities, CodeQL analysis and Pages deployments
+            </p>
+          </div>
+        </div>
+        <button
+          onClick={onClose}
+          aria-label="Close repository modal"
+          className="p-1.5 rounded-xl text-[#8b949e] hover:text-[#f5f5f7] hover:bg-white/[0.08] transition-colors tap-feedback"
+        >
+          <X className="w-5 h-5" />
+        </button>
+      </div>
+
+      {/* Toolbar & Filters */}
+      <div className="p-4 border-b border-white/[0.07] bg-white/[0.02] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div className="relative flex-1">
+          <Search className="w-4 h-4 text-[#8b949e] absolute left-3 top-2.5" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search accessible repositories..."
+            aria-label="Search accessible repositories"
+            className="w-full bg-black/30 border border-white/[0.12] focus:border-[#0a84ff] rounded-xl pl-9 pr-3 py-1.5 text-xs text-[#f5f5f7] placeholder-[#8b949e] outline-none min-h-[36px]"
+          />
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
           <button
-            onClick={onClose}
-            aria-label="Close repository modal"
-            className="p-1 rounded-md text-gh-fg-muted hover:text-gh-fg-default hover:bg-gh-canvas-subtle transition-colors"
+            onClick={() => setFilterOnlyActiveFeatures(!filterOnlyActiveFeatures)}
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold border flex items-center space-x-1.5 transition-colors min-h-[36px] tap-feedback ${
+              filterOnlyActiveFeatures
+                ? 'bg-gh-accent-subtle text-[#58a6ff] border-gh-accent-emphasis/40'
+                : 'bg-white/[0.05] text-[#a1a8b3] border-white/[0.1] hover:text-[#f5f5f7]'
+            }`}
           >
-            <X className="w-5 h-5" />
+            <Filter className="w-3.5 h-3.5" />
+            <span>Only Enabled Features</span>
           </button>
-        </div>
 
-        {/* Toolbar & Filters */}
-        <div className="p-4 border-b border-gh-border-muted bg-gh-canvas-default/60 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-          <div className="relative flex-1">
-            <Search className="w-4 h-4 text-[#8b949e] absolute left-3 top-2.5" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search accessible repositories..."
-              aria-label="Search accessible repositories"
-              className="w-full bg-gh-canvas-default border border-gh-border-default focus:border-gh-accent-fg rounded-md pl-9 pr-3 py-1.5 text-xs text-gh-fg-default placeholder-[#8b949e] outline-none min-h-[36px]"
-            />
-          </div>
+          <button
+            onClick={() => setShowCustomInput(!showCustomInput)}
+            className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/[0.05] text-[#a1a8b3] hover:text-[#f5f5f7] border border-white/[0.1] flex items-center space-x-1.5 min-h-[36px] tap-feedback"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Add Custom Repo</span>
+          </button>
 
-          <div className="flex flex-wrap items-center gap-2">
+          {config.githubToken && (
             <button
-              onClick={() => setFilterOnlyActiveFeatures(!filterOnlyActiveFeatures)}
-              className={`px-3 py-1.5 rounded-md text-xs font-semibold border flex items-center space-x-1.5 transition-colors min-h-[36px] ${
-                filterOnlyActiveFeatures
-                  ? 'bg-gh-accent-subtle text-gh-accent-fg border-gh-accent-emphasis/40'
-                  : 'bg-gh-canvas-default text-[#c9d1d9] border-gh-border-default hover:text-gh-fg-default'
-              }`}
+              onClick={probeFeaturesForRepos}
+              disabled={probingFeatures}
+              className="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-white/[0.05] text-[#a1a8b3] hover:text-[#f5f5f7] border border-white/[0.1] flex items-center space-x-1 min-h-[36px] tap-feedback"
+              title="Deep scan feature presence for repos"
             >
-              <Filter className="w-3.5 h-3.5" />
-              <span>Only Enabled Features</span>
+              <RefreshCw className={`w-3.5 h-3.5 ${probingFeatures ? 'animate-spin text-[#0a84ff]' : ''}`} />
+              <span className="hidden sm:inline">{probingFeatures ? 'Probing...' : 'Detect Features'}</span>
             </button>
-
-            <button
-              onClick={() => setShowCustomInput(!showCustomInput)}
-              className="px-3 py-1.5 rounded-md text-xs font-semibold bg-gh-canvas-default text-[#c9d1d9] hover:text-gh-fg-default border border-gh-border-default flex items-center space-x-1.5 min-h-[36px]"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Add Custom Repo</span>
-            </button>
-
-            {config.githubToken && (
-              <button
-                onClick={probeFeaturesForRepos}
-                disabled={probingFeatures}
-                className="px-2.5 py-1.5 rounded-md text-xs font-semibold bg-gh-canvas-default text-[#c9d1d9] hover:text-gh-fg-default border border-gh-border-default flex items-center space-x-1 min-h-[36px]"
-                title="Deep scan feature presence for repos"
-              >
-                <RefreshCw className={`w-3.5 h-3.5 ${probingFeatures ? 'animate-spin text-gh-accent-fg' : ''}`} />
-                <span className="hidden sm:inline">{probingFeatures ? 'Probing...' : 'Detect Features'}</span>
-              </button>
-            )}
-          </div>
+          )}
         </div>
+      </div>
 
         {/* Custom Repo Add Form */}
         {showCustomInput && (
@@ -370,26 +370,25 @@ export const RepoManagementModal: React.FC<RepoManagementModalProps> = ({ isOpen
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-gh-border-default bg-gh-canvas-default rounded-b-xl flex items-center justify-between">
+        <div className="px-5 py-4 border-t border-white/[0.08] bg-white/[0.02] flex items-center justify-between">
           <span className="text-xs text-[#8b949e] hidden sm:inline">
             Select repositories to monitor their security alerts and build deployments.
           </span>
           <div className="flex items-center space-x-2 ml-auto">
             <button
               onClick={onClose}
-              className="px-3.5 py-2 text-xs font-medium rounded-md bg-gh-canvas-subtle hover:bg-gh-border-muted border border-gh-border-default text-gh-fg-default transition-colors min-h-[36px]"
+              className="px-4 py-2 text-xs font-medium rounded-xl bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.1] text-[#f5f5f7] transition-colors min-h-[36px] tap-feedback"
             >
               Cancel
             </button>
             <button
               onClick={handleSave}
-              className="px-4 py-2 text-xs font-semibold rounded-md bg-gh-accent-emphasis hover:bg-blue-600 text-white transition-colors shadow-sm min-h-[36px]"
+              className="px-4 py-2 text-xs font-semibold rounded-xl bg-[#0a84ff] hover:bg-[#3399ff] text-white transition-colors shadow-sm min-h-[36px] tap-feedback tabular-nums"
             >
               Save Monitored Repos ({selected.length})
             </button>
           </div>
         </div>
-      </div>
-    </div>
+    </ModalSheet>
   );
 };

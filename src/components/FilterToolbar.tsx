@@ -1,5 +1,7 @@
 import React from 'react';
-import { useDashboard } from '../context/DashboardContext';
+import { motion } from 'motion/react';
+import { useDashboard, SortOption, FilterStatus } from '../context/DashboardContext';
+import { SPRING_SNAPPY } from '../utils/springs';
 import {
   Search,
   ShieldAlert,
@@ -12,7 +14,6 @@ import {
   List,
   GitPullRequest,
 } from 'lucide-react';
-import { SortOption } from '../context/DashboardContext';
 
 export const FilterToolbar: React.FC = () => {
   const {
@@ -28,188 +29,162 @@ export const FilterToolbar: React.FC = () => {
     healthSummaries,
   } = useDashboard();
 
-  const pagesCount = healthSummaries.filter(s => s.features.pages_enabled).length;
+  const pagesCount = healthSummaries.filter((s) => s.features.pages_enabled).length;
+
+  const filterTabs: {
+    id: FilterStatus;
+    label: string;
+    count: number;
+    icon: React.ReactNode;
+  }[] = [
+    {
+      id: 'all',
+      label: 'All Repos',
+      count: metrics.total_tracked_repos,
+      icon: <ListFilter className="w-3.5 h-3.5" />,
+    },
+    {
+      id: 'critical',
+      label: 'Critical',
+      count: metrics.critical_repos_count,
+      icon: <ShieldAlert className="w-3.5 h-3.5 text-[#ff453a]" />,
+    },
+    {
+      id: 'warning',
+      label: 'Warnings',
+      count: metrics.warning_repos_count,
+      icon: <AlertTriangle className="w-3.5 h-3.5 text-[#ffd60a]" />,
+    },
+    {
+      id: 'healthy',
+      label: 'Clean',
+      count: metrics.healthy_repos_count,
+      icon: <ShieldCheck className="w-3.5 h-3.5 text-[#30d158]" />,
+    },
+    {
+      id: 'pages',
+      label: 'GitHub Pages',
+      count: pagesCount,
+      icon: <Globe className="w-3.5 h-3.5 text-[#0a84ff]" />,
+    },
+    {
+      id: 'prs',
+      label: 'Pull Requests',
+      count: metrics.total_open_prs,
+      icon: <GitPullRequest className="w-3.5 h-3.5 text-[#0a84ff]" />,
+    },
+  ];
 
   return (
-    <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 mb-4">
-      {/* Status filter tabs */}
+    <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+      {/* Segmented Status Filter Tabs */}
       <div
         role="tablist"
         aria-label="Repository filter tabs"
-        className="flex items-center space-x-1 border-b lg:border-b-0 border-gh-border-muted overflow-x-auto pb-1.5 lg:pb-0 scrollbar-none"
+        className="flex items-center p-1 rounded-xl bg-white/[0.04] border border-white/[0.08] overflow-x-auto scrollbar-none space-x-1"
       >
-        {/* All */}
-        <button
-          role="tab"
-          aria-selected={filterStatus === 'all'}
-          onClick={() => setFilterStatus('all')}
-          className={`flex items-center space-x-1.5 px-3 py-1.5 text-xs font-semibold rounded-md whitespace-nowrap transition-colors min-h-[32px] ${
-            filterStatus === 'all'
-              ? 'bg-gh-canvas-subtle text-gh-fg-default border border-gh-border-default shadow-sm'
-              : 'text-[#c9d1d9] hover:text-gh-fg-default hover:bg-gh-canvas-subtle/50'
-          }`}
-        >
-          <ListFilter className="w-3.5 h-3.5" />
-          <span>All Repos</span>
-          <span className="ml-1 px-1.5 py-0.2 rounded-full bg-gh-border-default text-[10px] text-gh-fg-default font-mono">
-            {metrics.total_tracked_repos}
-          </span>
-        </button>
-
-        {/* Critical */}
-        <button
-          role="tab"
-          aria-selected={filterStatus === 'critical'}
-          onClick={() => setFilterStatus('critical')}
-          className={`flex items-center space-x-1.5 px-3 py-1.5 text-xs font-semibold rounded-md whitespace-nowrap transition-colors min-h-[32px] ${
-            filterStatus === 'critical'
-              ? 'bg-gh-danger-subtle text-gh-danger-fg border border-gh-danger-fg/40 shadow-sm'
-              : 'text-[#c9d1d9] hover:text-gh-danger-fg hover:bg-gh-danger-subtle/20'
-          }`}
-        >
-          <ShieldAlert className="w-3.5 h-3.5 text-gh-danger-fg" />
-          <span>Critical</span>
-          <span className="ml-1 px-1.5 py-0.2 rounded-full bg-gh-danger-subtle text-[10px] font-bold text-gh-danger-fg font-mono border border-gh-danger-fg/30">
-            {metrics.critical_repos_count}
-          </span>
-        </button>
-
-        {/* Warning */}
-        <button
-          role="tab"
-          aria-selected={filterStatus === 'warning'}
-          onClick={() => setFilterStatus('warning')}
-          className={`flex items-center space-x-1.5 px-3 py-1.5 text-xs font-semibold rounded-md whitespace-nowrap transition-colors min-h-[32px] ${
-            filterStatus === 'warning'
-              ? 'bg-gh-warning-subtle text-gh-warning-fg border border-gh-warning-fg/40 shadow-sm'
-              : 'text-[#c9d1d9] hover:text-gh-warning-fg hover:bg-gh-warning-subtle/20'
-          }`}
-        >
-          <AlertTriangle className="w-3.5 h-3.5 text-gh-warning-fg" />
-          <span>Warnings</span>
-          <span className="ml-1 px-1.5 py-0.2 rounded-full bg-gh-warning-subtle text-[10px] font-bold text-gh-warning-fg font-mono border border-gh-warning-fg/30">
-            {metrics.warning_repos_count}
-          </span>
-        </button>
-
-        {/* Healthy */}
-        <button
-          role="tab"
-          aria-selected={filterStatus === 'healthy'}
-          onClick={() => setFilterStatus('healthy')}
-          className={`flex items-center space-x-1.5 px-3 py-1.5 text-xs font-semibold rounded-md whitespace-nowrap transition-colors min-h-[32px] ${
-            filterStatus === 'healthy'
-              ? 'bg-gh-success-subtle text-gh-success-fg border border-gh-success-fg/40 shadow-sm'
-              : 'text-[#c9d1d9] hover:text-gh-success-fg hover:bg-gh-success-subtle/20'
-          }`}
-        >
-          <ShieldCheck className="w-3.5 h-3.5 text-gh-success-fg" />
-          <span>Clean</span>
-          <span className="ml-1 px-1.5 py-0.2 rounded-full bg-gh-border-default text-[10px] text-gh-fg-default font-mono">
-            {metrics.healthy_repos_count}
-          </span>
-        </button>
-
-        {/* Pages */}
-        <button
-          role="tab"
-          aria-selected={filterStatus === 'pages'}
-          onClick={() => setFilterStatus('pages')}
-          className={`flex items-center space-x-1.5 px-3 py-1.5 text-xs font-semibold rounded-md whitespace-nowrap transition-colors min-h-[32px] ${
-            filterStatus === 'pages'
-              ? 'bg-gh-canvas-subtle text-gh-accent-fg border border-gh-border-default shadow-sm'
-              : 'text-[#c9d1d9] hover:text-gh-accent-fg hover:bg-gh-canvas-subtle/50'
-          }`}
-        >
-          <Globe className="w-3.5 h-3.5 text-gh-accent-fg" />
-          <span>GitHub Pages</span>
-          <span className="ml-1 px-1.5 py-0.2 rounded-full bg-gh-border-default text-[10px] text-gh-fg-default font-mono">
-            {pagesCount}
-          </span>
-        </button>
-
-        {/* Pull Requests */}
-        <button
-          role="tab"
-          aria-selected={filterStatus === 'prs'}
-          onClick={() => setFilterStatus('prs')}
-          className={`flex items-center space-x-1.5 px-3 py-1.5 text-xs font-semibold rounded-md whitespace-nowrap transition-colors min-h-[32px] ${
-            filterStatus === 'prs'
-              ? 'bg-gh-canvas-subtle text-gh-accent-fg border border-gh-border-default shadow-sm'
-              : 'text-[#c9d1d9] hover:text-gh-accent-fg hover:bg-gh-canvas-subtle/50'
-          }`}
-        >
-          <GitPullRequest className="w-3.5 h-3.5 text-gh-accent-fg" />
-          <span>Pull Requests</span>
-          <span className="ml-1 px-1.5 py-0.2 rounded-full bg-gh-border-default text-[10px] text-gh-fg-default font-mono">
-            {metrics.total_open_prs}
-          </span>
-        </button>
+        {filterTabs.map((tab) => {
+          const isActive = filterStatus === tab.id;
+          return (
+            <button
+              key={tab.id}
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => setFilterStatus(tab.id)}
+              className={`relative flex items-center space-x-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg whitespace-nowrap transition-colors min-h-[32px] tap-feedback ${
+                isActive ? 'text-[#f5f5f7]' : 'text-[#8b949e] hover:text-[#f5f5f7]'
+              }`}
+            >
+              {isActive && (
+                <motion.span
+                  layoutId="filter-status-pill"
+                  transition={SPRING_SNAPPY}
+                  className="absolute inset-0 rounded-lg bg-white/[0.11] border border-white/[0.12] shadow-sm"
+                />
+              )}
+              <span className="relative z-10 flex items-center">{tab.icon}</span>
+              <span className="relative z-10">{tab.label}</span>
+              <span className="relative z-10 ml-0.5 px-1.5 py-0.2 rounded-full bg-white/[0.08] text-[10px] text-[#f5f5f7] font-mono tabular-nums">
+                {tab.count}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
-      {/* View switch, sort & search */}
+      {/* View Switcher, Sort & Search */}
       <div className="flex items-center space-x-2.5 flex-wrap gap-y-2">
-        {/* View Switcher: Dashboard Cards vs Table */}
-        <div className="flex items-center p-0.5 rounded-md bg-gh-canvas-subtle border border-gh-border-default">
+        {/* Segmented View Switcher */}
+        <div className="flex items-center p-1 rounded-xl bg-white/[0.04] border border-white/[0.08] space-x-1">
           <button
             onClick={() => setViewMode('grid')}
             aria-label="Dashboard Cards View"
-            className={`p-1.5 rounded text-xs transition-colors min-h-[28px] min-w-[28px] flex items-center justify-center ${
-              viewMode === 'grid'
-                ? 'bg-gh-canvas-default text-gh-fg-default shadow-sm'
-                : 'text-[#8b949e] hover:text-gh-fg-default'
+            className={`relative p-1.5 rounded-lg text-xs transition-colors min-h-[28px] min-w-[28px] flex items-center justify-center tap-feedback ${
+              viewMode === 'grid' ? 'text-[#f5f5f7]' : 'text-[#8b949e] hover:text-[#f5f5f7]'
             }`}
             title="Dashboard Cards View"
           >
-            <LayoutGrid className="w-3.5 h-3.5" />
+            {viewMode === 'grid' && (
+              <motion.span
+                layoutId="view-mode-pill"
+                transition={SPRING_SNAPPY}
+                className="absolute inset-0 rounded-lg bg-white/[0.12] border border-white/[0.12] shadow-sm"
+              />
+            )}
+            <LayoutGrid className="w-3.5 h-3.5 relative z-10" />
           </button>
           <button
             onClick={() => setViewMode('table')}
             aria-label="Dense Table View"
-            className={`p-1.5 rounded text-xs transition-colors min-h-[28px] min-w-[28px] flex items-center justify-center ${
-              viewMode === 'table'
-                ? 'bg-gh-canvas-default text-gh-fg-default shadow-sm'
-                : 'text-[#8b949e] hover:text-gh-fg-default'
+            className={`relative p-1.5 rounded-lg text-xs transition-colors min-h-[28px] min-w-[28px] flex items-center justify-center tap-feedback ${
+              viewMode === 'table' ? 'text-[#f5f5f7]' : 'text-[#8b949e] hover:text-[#f5f5f7]'
             }`}
             title="Dense Table View"
           >
-            <List className="w-3.5 h-3.5" />
+            {viewMode === 'table' && (
+              <motion.span
+                layoutId="view-mode-pill"
+                transition={SPRING_SNAPPY}
+                className="absolute inset-0 rounded-lg bg-white/[0.12] border border-white/[0.12] shadow-sm"
+              />
+            )}
+            <List className="w-3.5 h-3.5 relative z-10" />
           </button>
         </div>
 
         {/* Sort selector */}
-        <div className="flex items-center space-x-1.5 bg-gh-canvas-subtle border border-gh-border-default rounded-md px-2.5 py-1 text-xs min-h-[32px]">
-          <ArrowUpDown className="w-3 h-3 text-[#c9d1d9]" />
+        <div className="flex items-center space-x-1.5 bg-white/[0.04] border border-white/[0.08] rounded-xl px-3 py-1.5 text-xs min-h-[34px]">
+          <ArrowUpDown className="w-3.5 h-3.5 text-[#8b949e]" />
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as SortOption)}
             aria-label="Sort repositories by"
-            className="bg-transparent text-gh-fg-default text-xs outline-none cursor-pointer"
+            className="bg-transparent text-[#f5f5f7] text-xs outline-none cursor-pointer"
           >
-            <option value="severity">Sort: Highest Severity</option>
-            <option value="alerts">Sort: Most Alerts</option>
-            <option value="prs">Sort: Most Pull Requests</option>
-            <option value="name">Sort: Repository Name</option>
-            <option value="pages">Sort: Pages Build Status</option>
+            <option value="severity" className="bg-[#161b22]">Sort: Highest Severity</option>
+            <option value="alerts" className="bg-[#161b22]">Sort: Most Alerts</option>
+            <option value="prs" className="bg-[#161b22]">Sort: Most Pull Requests</option>
+            <option value="name" className="bg-[#161b22]">Sort: Repository Name</option>
+            <option value="pages" className="bg-[#161b22]">Sort: Pages Build Status</option>
           </select>
         </div>
 
         {/* Search Input */}
-        <div className="relative min-w-[200px] flex-1 sm:flex-initial">
-          <Search className="w-3.5 h-3.5 text-[#8b949e] absolute left-2.5 top-2.5" />
+        <div className="relative min-w-[210px] flex-1 sm:flex-initial">
+          <Search className="w-3.5 h-3.5 text-[#8b949e] absolute left-3 top-2.5" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Filter repositories..."
             aria-label="Filter repositories by name or topic"
-            className="w-full bg-gh-canvas-subtle border border-gh-border-default focus:border-gh-accent-fg rounded-md pl-8 pr-7 py-1.5 text-xs text-gh-fg-default placeholder-[#8b949e] transition-colors outline-none min-h-[32px]"
+            className="w-full bg-white/[0.04] border border-white/[0.08] focus:border-[#0a84ff] rounded-xl pl-8.5 pr-7 py-1.5 text-xs text-[#f5f5f7] placeholder-[#8b949e] transition-colors outline-none min-h-[34px]"
           />
           {searchQuery && (
             <button
               onClick={() => setSearchQuery('')}
               aria-label="Clear filter query"
-              className="absolute right-2 top-1.5 text-xs text-[#8b949e] hover:text-gh-fg-default p-0.5"
+              className="absolute right-2.5 top-2 text-xs text-[#8b949e] hover:text-[#f5f5f7] p-0.5 tap-feedback"
             >
               ×
             </button>
